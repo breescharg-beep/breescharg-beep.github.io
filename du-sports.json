@@ -1,13 +1,6 @@
 {
-  "updated": "2026-11-27T21:16:13.376953+00:00",
+  "updated": "2026-11-28T20:01:21.152982+00:00",
   "games": [
-    {
-      "date": "2026-11-27",
-      "sport": "#7/6 Ice Hockey",
-      "matchup": "#7/6 Ice Hockey at Boston University",
-      "time": "4 p.m. MT",
-      "venue": "Away"
-    },
     {
       "date": "2026-11-28",
       "sport": "Men's Basketball",
@@ -105,6 +98,20 @@
       "matchup": "Women's Basketball vs Nevada",
       "time": "6 p.m. MT",
       "venue": "Home"
+    },
+    {
+      "date": "2026-12-11",
+      "sport": "Men's Basketball",
+      "matchup": "Men's Basketball at UTSA",
+      "time": "10 a.m. MT",
+      "venue": "Away"
+    },
+    {
+      "date": "2026-12-11",
+      "sport": "#7/6 Ice Hockey",
+      "matchup": "#7/6 Ice Hockey at St. Cloud State",
+      "time": "6 p.m. MT",
+      "venue": "Away"
     }
   ]
 }
