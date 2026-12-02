@@ -1,20 +1,6 @@
 {
-  "updated": "2026-12-01T02:01:33.222927+00:00",
+  "updated": "2026-12-02T10:52:06.055954+00:00",
   "games": [
-    {
-      "date": "2026-11-30",
-      "sport": "Women's Basketball",
-      "matchup": "Women's Basketball vs Colorado Christian ",
-      "time": "6 p.m. MT",
-      "venue": "Home"
-    },
-    {
-      "date": "2026-12-01",
-      "sport": "Men's Basketball",
-      "matchup": "Men's Basketball at Air Force",
-      "time": "7 p.m. MT",
-      "venue": "Away"
-    },
     {
       "date": "2026-12-02",
       "sport": "Men's Swimming & Diving",
@@ -111,6 +97,13 @@
       "sport": "Women's Basketball",
       "matchup": "Women's Basketball at Cal State Fullerton",
       "time": "3 p.m. MT",
+      "venue": "Away"
+    },
+    {
+      "date": "2026-12-14",
+      "sport": "Men's Basketball",
+      "matchup": "Men's Basketball at Utah Tech",
+      "time": "7 p.m. MT",
       "venue": "Away"
     }
   ]
