@@ -84,6 +84,7 @@ input[type=date],input[type=file]{max-width:100%;padding:10px;border:1px solid v
 #home .weather-temp{font-size:28px}
 @media(max-width:650px){#home .grid{grid-template-columns:1fr}}
 .schedule-inline-edit{border:0;background:transparent;color:#6450ae;text-decoration:underline;cursor:pointer;font-size:12px;padding:2px 5px}#scheduleEditor summary{cursor:pointer;font-size:1rem;padding:5px 0}#scheduleEditor[open] summary{margin-bottom:14px}#scheduleContent .schedule-list li{padding:3px 0;line-height:1.55}
+.schedule-controls{display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center;margin-left:8px}.schedule-controls button{min-width:30px}.schedule-controls button:disabled{opacity:.3;cursor:default}.schedule-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 </style></head>
 <body>
 <header><h1>Level Up: Diabetes & College ♡</h1><p>Plan • Remember • Keep Moving</p></header>
@@ -95,7 +96,7 @@ input[type=date],input[type=file]{max-width:100%;padding:10px;border:1px solid v
 <div class="card hero"><div class="emoji">✨</div><h2>Welcome back, Bree!</h2><p id="date"></p><div class="permanent-quote">“If there is no struggle, there is no progress.”</div><p><b>— Frederick Douglass</b></p><div class="daily-motivation"><h3>✨ Today’s Motivation</h3><p class="quote" id="dailyQuote"></p><p class="small-note" id="dailyQuoteAuthor"></p></div><p class="muted" id="climbAdvice"></p><p class="muted" id="dailyReminder"></p></div>
 <div class="card"><h2>📸 Your Home Photos</h2><p class="muted">Choose one or more photos from your photo library. They stay in this browser on this device; choose them again on another device.</p><input id="photoPicker" type="file" accept="image/*" multiple><div id="photoPreview" class="photo-strip"></div><p id="photoStatus" class="muted" role="status" aria-live="polite"></p><button class="action" id="clearPhotos" type="button">Clear photos</button></div>
 <div class="grid">
-<div class="mini"><h3>🌤️ Denver Weather</h3><div id="weather">Loading live weather…</div><p class="muted">Updates when the Home page opens.</p></div>
+<div class="mini"><h3>🌤️ Weather Near Me</h3><div id="weather">Loading local weather…</div><button class="action" type="button" id="refreshLocalWeather" style="margin-top:10px">📍 Update my location</button><p class="muted">Allow location access when prompted. Weather updates when Home opens; if access is unavailable, Denver is used as a fallback.</p></div>
 <div class="mini"><h3>🗓️ What's Happening in Denver</h3><div id="denverEvents"><p class="muted">Loading recent event coverage…</p></div><p><a href="https://visitdenver.com/events/calendar/" target="_blank" rel="noopener noreferrer">Official upcoming events calendar →</a></p><p><a href="https://www.artsandvenuesdenver.com/events/calendar" target="_blank" rel="noopener noreferrer">Denver venue calendar →</a></p></div>
 <div class="mini"><h3>🏆 DU Sports · Next 7 Days</h3><div id="duSports">Loading upcoming DU games…</div><p><a href="https://denverpioneers.com/calendar" target="_blank" rel="noopener">Official DU Athletics calendar →</a></p></div>
 
@@ -112,7 +113,7 @@ input[type=date],input[type=file]{max-width:100%;padding:10px;border:1px solid v
 </section>
 
 <section id="schedule" class="tab">
-<div class="card"><h2>📅 Weekly Schedule</h2><p class="muted" id="week"></p><p class="muted">Add weekly recurring activities or one-time events. Changes save in this browser. Archive the current quarter before switching schedules.</p></div>
+<div class="card"><h2>📅 Weekly Schedule</h2><p class="muted" id="week"></p><p class="muted">Add weekly recurring activities or one-time events. Changes save in this browser. Archive the current quarter before switching schedules. Use ↑ and ↓ to choose your own activity order, or Delete to remove an item.</p></div>
 <div id="scheduleContent"></div><details class="card" id="scheduleEditor"><summary><b>✏️ Edit weekly schedule / prepare next quarter</b></summary><p class="muted">Your weekly list stays visible. Open this only when you want to change activities or archive a quarter.</p><div><h2 id="schedHeading">➕ Add a schedule activity</h2><form id="schedForm" class="editor-grid">
 <label>Activity name<input id="schedTitle" required maxlength="160" placeholder="e.g. Spanish class"></label>
 <label>Type<select id="schedType"><option>Class</option><option>Study</option><option>Meal</option><option>Run</option><option>Rock climbing</option><option>Work</option><option>Appointment</option><option>Other</option></select></label>
@@ -284,27 +285,55 @@ const CLIMB_QUOTES = [
   "One brave move today can change how tomorrow's route feels.",
   "Trust is built through preparation, communication, and practice."
 ].map(quote=>({quote,author:"Original climbing motivation"}));
-const GENERAL_QUOTES = Q.filter(q=>q&&q.quote&&q.author);
-const QUOTE_TODAY_KEY="levelup_quote_today_curated_v3";
-const QUOTE_HISTORY_KEY="levelup_quote_history_curated_v3";
+const EXTRA_GENERAL_QUOTES = [
+"Consistency builds what motivation begins.","You do not need a perfect day to make meaningful progress.",
+"Start where you are and improve one choice at a time.","Small steps count, especially on difficult days.",
+"Your effort today is an investment in tomorrow.","You can be a beginner and still be brave.",
+"Keep showing up for the person you are becoming.","Patience is a form of persistence.",
+"You are allowed to grow at your own pace.","One focused hour can change the direction of a day.",
+"The goal is progress you can sustain.","Every attempt teaches you something useful.",
+"Choose the next helpful action, not the perfect plan.","Confidence follows practice more often than it precedes it.",
+"A hard day does not erase your progress.","Make space for both ambition and rest.",
+"Begin again as many times as you need.","Keep your promises to yourself in small, doable ways.",
+"A little courage, repeated often, becomes a habit.","Today's work does not need to be visible to matter."
+].map(quote=>({quote,author:"Original motivation"}));
+const GENERAL_QUOTES = [...Q.filter(q=>q&&q.quote&&q.author),...EXTRA_GENERAL_QUOTES];
+// Original two-sentence motivations, with distinct combinations and no recycling.
+const generalOpen=["Give your attention to what you can influence today.","Let a difficult beginning be just that: a beginning.","Make room for learning without demanding instant mastery.","Build a routine that supports the life you want.","Measure progress against your own starting point.","Treat uncertainty as an invitation to explore.","Protect the time you need to recover.","Bring curiosity to the work in front of you.","Choose a manageable challenge and meet it with care.","Notice the skills that once felt out of reach.","Let your priorities guide your effort.","A change of plans can still lead somewhere worthwhile."];
+const generalClose=["A small decision can open a new possibility.","You can adjust your approach without abandoning your goal.","There is value in the work nobody sees.","Leave room for tomorrow's discoveries.","Steady effort matters more than a perfect performance.","Give yourself credit for following through.","Make the next step specific and achievable.","Your pace does not need to match anyone else's.","Practice is a chance to learn, not a verdict on your ability.","Let what you learn inform what you try next.","A thoughtful reset is part of moving forward.","Keep your ambitions grounded in actions you can take."];
+const climbOpen=["Read the sequence before you commit to it.","Let your feet share the work with your hands.","Approach the next move with curiosity rather than judgment.","Give yourself time to find a balanced position.","Notice where you can relax unnecessary tension.","Treat a project as a series of skills to learn.","Bring the lessons of your last attempt to this one.","Practice communicating clearly with your belayer.","Let a controlled breath help you focus.","Respect your limits while exploring new possibilities.","Look for a different solution when strength alone isn't enough.","Make each attempt an opportunity to understand the wall."];
+const climbClose=["Confidence grows through deliberate practice.","A thoughtful attempt has value even without a send.","Keep your attention on the movement you can control.","Rest when you need to and return with purpose.","Good technique is worth practicing on easy terrain too.","You can learn something from a move that doesn't work.","Choose challenges that match your preparation.","Progress includes knowing when to reset.","Trust grows through consistent safety habits.","Let patience support your ambition.","Notice the small improvements between attempts.","Your ability is not defined by a single route."];
+for(const a of generalOpen)for(const b of generalClose)GENERAL_QUOTES.push({quote:a+" "+b,author:"Original motivation"});
+for(const a of climbOpen)for(const b of climbClose)CLIMB_QUOTES.push({quote:a+" "+b,author:"Original climbing motivation"});
+const QUOTE_TODAY_KEY="levelup_quote_today_curated_v4";
+const QUOTE_HISTORY_KEY="levelup_quote_history_curated_v4";
 const quoteDayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
 function quoteRead(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch(e){return fallback}}
 function quoteWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}}
 function quoteShow(q){$("dailyQuote").textContent="“"+q.quote+"”";$("dailyQuoteAuthor").textContent="— "+q.author}
+const quoteId=q=>String(q).normalize("NFKC").toLowerCase().replace(/[“”‘’]/g,"'").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 function updateDailyQuote(){
-  const climbing=[1,3,5].includes(dow), category=climbing?"climbing":"general";
-  const cached=quoteRead(QUOTE_TODAY_KEY,null);
-  if(cached&&cached.date===quoteDayKey&&cached.category===category&&cached.item){quoteShow(cached.item);return}
-  const pool=climbing?CLIMB_QUOTES:GENERAL_QUOTES;
+  const category=[1,3,5].includes(dow)?"climbing":"general";
+  const pool=category==="climbing"?CLIMB_QUOTES:GENERAL_QUOTES;
   const history=quoteRead(QUOTE_HISTORY_KEY,{});
-  const used=Array.isArray(history[category])?history[category]:[];
-  let available=pool.filter(q=>!used.includes(q.quote));
-  if(!available.length)available=pool.filter(q=>q.quote!==used[used.length-1]);
-  const seed=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
-  const item=available[seed%available.length]||pool[0];
-  quoteShow(item);
-  quoteWrite(QUOTE_TODAY_KEY,{date:quoteDayKey,category,item});
-  quoteWrite(QUOTE_HISTORY_KEY,{...history,[category]:[...(available.length===pool.length?[]:used),item.quote]});
+  const used=new Set();
+  for(const key of [QUOTE_HISTORY_KEY,"levelup_quote_history_curated_v3","levelup_quote_seen_v2"]){
+    const h=quoteRead(key,{});
+    for(const q of (Array.isArray(h)?h:Object.values(h).flat()))if(typeof q==="string")used.add(quoteId(q));
+  }
+  for(const key of [QUOTE_TODAY_KEY,"levelup_quote_today_curated_v3","levelup_quote_today_v2"]){
+    const c=quoteRead(key,null);if(c?.item?.quote)used.add(quoteId(c.item.quote));
+  }
+  const cached=quoteRead(QUOTE_TODAY_KEY,null);
+  if(cached?.date===quoteDayKey&&cached.category===category&&cached.item){quoteShow(cached.item);return}
+  const available=pool.filter(q=>!used.has(quoteId(q.quote)));
+  if(!available.length){
+    $("dailyQuote").textContent="All saved quotes in this category have been shown. New quotes are needed.";
+    $("dailyQuoteAuthor").textContent="No repeats — your quote history is preserved.";return;
+  }
+  const item=available[Math.floor(Math.random()*available.length)];
+  const next={...history,[category]:[...(Array.isArray(history[category])?history[category]:[]),item.quote]};
+  try{localStorage.setItem(QUOTE_HISTORY_KEY,JSON.stringify(next));localStorage.setItem(QUOTE_TODAY_KEY,JSON.stringify({date:quoteDayKey,category,item}));quoteShow(item)}catch(e){$("dailyQuote").textContent="Quote history cannot be saved. Enable browser storage to avoid repeats.";$("dailyQuoteAuthor").textContent="";}
 }
 updateDailyQuote();
 const dailyReminders=[
@@ -364,17 +393,31 @@ function statusSched(s){$("schedStatus").textContent=s}
 function schedEntry(x){let meta=[x.repeat==="once"?(x.date||"Date not set"):x.day,x.kind,[x.start,x.end].filter(Boolean).join("–")].filter(Boolean).join(" · ");return `<div class="schedule-event"><b>${escHTML(x.title)}</b><div class="schedule-meta">${escHTML(meta)}</div>${x.notes?`<p>${escHTML(x.notes)}</p>`:""}<div class="plan-actions"><button class="action" type="button" data-sedit="${x.id}">Edit</button><button class="action" type="button" data-sdel="${x.id}">Delete</button></div></div>`}
 function getArchives(){try{return JSON.parse(localStorage.getItem(ARCH_KEY)||"[]")}catch(e){return []}}
 function renderArchives(){let ar=getArchives();$("archives").innerHTML=ar.length?ar.map((x,i)=>`<div class="event"><b>${escHTML(x.name)}</b> <span class="muted">· ${escHTML(x.savedAt)}</span> <button class="action" type="button" data-restore="${i}">Restore</button> <button class="action" type="button" data-adel="${i}">Delete archive</button></div>`).join(""):'<p class="muted">No archived quarters yet.</p>'}
+function scheduleControls(x,position,count){
+ const id=escHTML(x.id),name=escHTML(x.title);
+ return `<span class="schedule-controls"><button class="schedule-inline-edit" type="button" data-smove="up" data-sid="${id}" ${position===0?"disabled":""} aria-label="Move ${name} up">↑</button><button class="schedule-inline-edit" type="button" data-smove="down" data-sid="${id}" ${position===count-1?"disabled":""} aria-label="Move ${name} down">↓</button><button class="schedule-inline-edit" type="button" data-sedit="${id}">Edit</button><button class="schedule-inline-edit" type="button" data-sdel="${id}">Delete</button></span>`;
+}
 function renderSchedule(){
- const days=weekdays.map(day=>{let arr=schedItems.filter(x=>x.repeat==="weekly"&&x.day===day).sort((a,b)=>(a.start||"").localeCompare(b.start||""));
- return `<div class="card day-card ${day.toLowerCase()} ${day===dayNames[dow]?"today":""}"><h2>${day}</h2><ul class="schedule-list">${arr.length?arr.map(x=>`<li><span>${x.start?escHTML(x.start)+" — ":""}${escHTML(x.title)}${x.end?" (until "+escHTML(x.end)+")":""}${x.notes?" · "+escHTML(x.notes):""}</span> <button class="schedule-inline-edit" type="button" data-sedit="${x.id}" aria-label="Edit ${escHTML(x.title)}">Edit</button></li>`).join(""):"<li>No activities added yet.</li>"}</ul></div>`}).join("");
+ const days=weekdays.map(day=>{let arr=schedItems.filter(x=>x.repeat==="weekly"&&x.day===day);
+ return `<div class="card day-card ${day.toLowerCase()} ${day===dayNames[dow]?"today":""}"><h2>${day}</h2><ul class="schedule-list">${arr.length?arr.map((x,i)=>`<li><span>${x.start?escHTML(x.start)+" — ":""}${escHTML(x.title)}${x.end?" (until "+escHTML(x.end)+")":""}${x.notes?" · "+escHTML(x.notes):""}</span> ${scheduleControls(x,i,arr.length)}</li>`).join(""):"<li>No activities added yet.</li>"}</ul></div>`}).join("");
  let once=schedItems.filter(x=>x.repeat==="once").sort((a,b)=>(a.date||"").localeCompare(b.date||""));
- $("scheduleContent").innerHTML=days+`<div class="card"><h2>📍 One-time events</h2><ul class="schedule-list">${once.length?once.map(x=>`<li>${escHTML(x.date||"")} — ${escHTML(x.title)} <button class="schedule-inline-edit" type="button" data-sedit="${x.id}">Edit</button></li>`).join(""):"<li>No one-time events added.</li>"}</ul></div>`;renderArchives()}
+ $("scheduleContent").innerHTML=days+`<div class="card"><h2>📍 One-time events</h2><ul class="schedule-list">${once.length?once.map(x=>`<li><span>${escHTML(x.date||"")} — ${escHTML(x.title)}</span> <span class="schedule-controls"><button class="schedule-inline-edit" type="button" data-sedit="${escHTML(x.id)}">Edit</button><button class="schedule-inline-edit" type="button" data-sdel="${escHTML(x.id)}">Delete</button></span></li>`).join(""):"<li>No one-time events added.</li>"}</ul></div>`;renderArchives()}
+
 function resetSched(){editingSched=null;$("schedForm").reset();$("schedHeading").textContent="➕ Add a schedule activity";$("schedSubmit").textContent="Save activity";$("schedCancel").hidden=true;$("schedDate").disabled=true}
 $("schedRepeat").addEventListener("change",()=>$("schedDate").disabled=$("schedRepeat").value!=="once");
 $("schedForm").addEventListener("submit",e=>{e.preventDefault();let title=$("schedTitle").value.trim(),repeat=$("schedRepeat").value,date=$("schedDate").value;if(!title)return;if(repeat==="once"&&!date){statusSched("Choose a date for a one-time event.");return}let x={id:editingSched||("s-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),title,kind:$("schedType").value,repeat,day:$("schedDay").value,date:repeat==="once"?date:"",start:$("schedStart").value,end:$("schedEnd").value,notes:$("schedNotes").value.trim()};if(editingSched)schedItems=schedItems.map(y=>y.id===editingSched?x:y);else schedItems.push(x);try{saveSched();renderSchedule();resetSched();statusSched("Schedule saved.")}catch(err){statusSched("Browser storage is full; try removing older entries.")}});
 $("schedCancel").addEventListener("click",resetSched);
 $("archiveButton").addEventListener("click",()=>{let name=$("archiveName").value.trim();if(!name){statusSched("Enter a quarter name first.");return}let ar=getArchives();ar.unshift({name,savedAt:new Date().toLocaleDateString(),items:schedItems});try{localStorage.setItem(ARCH_KEY,JSON.stringify(ar));$("archiveName").value="";renderArchives();statusSched("Schedule archived; current schedule remains unchanged.")}catch(e){statusSched("Could not save the archive in browser storage.")}});
-document.addEventListener("click",e=>{let ed=e.target.closest("[data-sedit]"),del=e.target.closest("[data-sdel]"),rest=e.target.closest("[data-restore]"),ad=e.target.closest("[data-adel]");if(ed){let x=schedItems.find(y=>y.id===ed.dataset.sedit);if(!x)return;$("scheduleEditor").open=true;editingSched=x.id;$("schedTitle").value=x.title;$("schedType").value=x.kind||"Other";$("schedRepeat").value=x.repeat;$("schedDay").value=x.day||"Monday";$("schedDate").value=x.date||"";$("schedDate").disabled=x.repeat!=="once";$("schedStart").value=x.start||"";$("schedEnd").value=x.end||"";$("schedNotes").value=x.notes||"";$("schedHeading").textContent="✏️ Edit schedule activity";$("schedSubmit").textContent="Save changes";$("schedCancel").hidden=false;return}if(del){let x=schedItems.find(y=>y.id===del.dataset.sdel);if(x&&confirm(`Delete "${x.title}"?`)){schedItems=schedItems.filter(y=>y.id!==x.id);saveSched();renderSchedule()}return}if(rest){let ar=getArchives(),x=ar[+rest.dataset.restore];if(x&&confirm("Restore this quarter? Your current schedule will be archived automatically first.")){ar.unshift({name:"Backup before restore",savedAt:new Date().toLocaleString(),items:schedItems});localStorage.setItem(ARCH_KEY,JSON.stringify(ar));schedItems=x.items;saveSched();renderSchedule();statusSched("Archived schedule restored.")}return}if(ad){let ar=getArchives();if(confirm("Delete this archived schedule?")){ar.splice(+ad.dataset.adel,1);localStorage.setItem(ARCH_KEY,JSON.stringify(ar));renderArchives()}}});
+document.addEventListener("click",e=>{let move=e.target.closest("[data-smove]"),ed=e.target.closest("[data-sedit]"),del=e.target.closest("[data-sdel]"),rest=e.target.closest("[data-restore]"),ad=e.target.closest("[data-adel]");if(move){
+ const x=schedItems.find(y=>y.id===move.dataset.sid);
+ if(!x||x.repeat!=="weekly")return;
+ const dayItems=schedItems.filter(y=>y.repeat==="weekly"&&y.day===x.day);
+ const i=dayItems.findIndex(y=>y.id===x.id),other=dayItems[i+(move.dataset.smove==="up"?-1:1)];
+ if(!other)return;
+ const ai=schedItems.findIndex(y=>y.id===x.id),bi=schedItems.findIndex(y=>y.id===other.id);
+ [schedItems[ai],schedItems[bi]]=[schedItems[bi],schedItems[ai]];
+ saveSched();renderSchedule();return;
+ }if(ed){let x=schedItems.find(y=>y.id===ed.dataset.sedit);if(!x)return;$("scheduleEditor").open=true;editingSched=x.id;$("schedTitle").value=x.title;$("schedType").value=x.kind||"Other";$("schedRepeat").value=x.repeat;$("schedDay").value=x.day||"Monday";$("schedDate").value=x.date||"";$("schedDate").disabled=x.repeat!=="once";$("schedStart").value=x.start||"";$("schedEnd").value=x.end||"";$("schedNotes").value=x.notes||"";$("schedHeading").textContent="✏️ Edit schedule activity";$("schedSubmit").textContent="Save changes";$("schedCancel").hidden=false;return}if(del){let x=schedItems.find(y=>y.id===del.dataset.sdel);if(x&&confirm(`Delete "${x.title}"?`)){schedItems=schedItems.filter(y=>y.id!==x.id);saveSched();renderSchedule()}return}if(rest){let ar=getArchives(),x=ar[+rest.dataset.restore];if(x&&confirm("Restore this quarter? Your current schedule will be archived automatically first.")){ar.unshift({name:"Backup before restore",savedAt:new Date().toLocaleString(),items:schedItems});localStorage.setItem(ARCH_KEY,JSON.stringify(ar));schedItems=x.items;saveSched();renderSchedule();statusSched("Archived schedule restored.")}return}if(ad){let ar=getArchives();if(confirm("Delete this archived schedule?")){ar.splice(+ad.dataset.adel,1);localStorage.setItem(ARCH_KEY,JSON.stringify(ar));renderArchives()}}});
 renderSchedule();
 function ck(items,p){return items.map((x,i)=>`<label class="item"><input type="checkbox" data-k="${p+i}"><span>${x}</span></label>`).join("")}
 $("daily").innerHTML=ck(["Mobi / pump present and functioning","CGM / sensor present and functioning","Insulin supplies packed","Low snacks / fast-acting carbs packed","Phone with me","Keys with me","Water bottle with me"],"daily");
@@ -497,16 +540,32 @@ function compressPhoto(file){return new Promise((resolve,reject)=>{let url=URL.c
 setInterval(()=>{let arr=getPhotos();if(arr.length>1)showPhoto(arr,photoIndex+1)},7000);
 $("photoPicker").addEventListener("change",async e=>{let files=Array.from(e.target.files||[]).filter(f=>f.type.startsWith("image/")).slice(0,8);if(!files.length)return;photoStatus("Compressing photos…");let arr=[];for(let f of files){try{arr.push(await compressPhoto(f))}catch(e){}}if(!arr.length){photoStatus("Could not process these images.");return}try{localStorage.setItem(PHOTO_KEY,JSON.stringify(arr));localStorage.removeItem(LAST_PHOTO_KEY);renderPhotos(true)}catch(e){photoStatus("Browser storage is full. Try fewer photos or clear existing photos.")}});
 $("clearPhotos").addEventListener("click",()=>{localStorage.removeItem(PHOTO_KEY);localStorage.removeItem(LAST_PHOTO_KEY);$("photoPicker").value="";renderPhotos()});renderPhotos(true);
+let weatherRequestNumber=0;
+function getWeatherPosition(){
+ return new Promise((resolve,reject)=>{
+  if(!navigator.geolocation){reject(new Error("Location unavailable"));return;}
+  navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
+ });
+}
 async function loadWeather(){
- const el=$("weather");el.innerHTML="Loading live Denver weather…";
+ const request=++weatherRequestNumber,el=$("weather");
+ el.textContent="Finding your location and loading weather…";
+ let lat=39.7392,lon=-104.9903,place="Denver (fallback)",isFallback=true;
  try{
-  const url="https://api.open-meteo.com/v1/forecast?latitude=39.7392&longitude=-104.9903&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FDenver";
+  const pos=await getWeatherPosition();
+  lat=pos.coords.latitude;lon=pos.coords.longitude;place="Your current location";isFallback=false;
+ }catch(e){place="Denver (location unavailable)";}
+ if(request!==weatherRequestNumber)return;
+ try{
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`;
   const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw new Error("Weather request failed");
   const d=await response.json();if(!d.current||!d.daily)throw new Error("Weather data incomplete");
+  if(request!==weatherRequestNumber)return;
   const labels={0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Cloudy",45:"Foggy",48:"Foggy",51:"Drizzle",53:"Drizzle",55:"Drizzle",61:"Rain",63:"Rain",65:"Heavy rain",71:"Snow",73:"Snow",75:"Heavy snow",80:"Showers",81:"Showers",82:"Heavy showers",95:"Thunderstorms",96:"Thunderstorms",99:"Thunderstorms"};
-  el.innerHTML=`<div class="weather-temp">${Math.round(d.current.temperature_2m)}°F</div><b>${labels[d.current.weather_code]||"Current conditions"}</b><br><span class="muted">Today: ${Math.round(d.daily.temperature_2m_min[0])}°–${Math.round(d.daily.temperature_2m_max[0])}°F · Wind ${Math.round(d.current.wind_speed_10m)} mph</span>`;
- }catch(err){el.innerHTML='<span class="muted">Live weather could not load just now. Try again later or use <a href="https://www.weather.gov/bou/" target="_blank" rel="noopener">NWS Denver/Boulder</a>.</span>'}
+  el.innerHTML=`<b>${place}</b><div class="weather-temp">${Math.round(d.current.temperature_2m)}°F</div><b>${labels[d.current.weather_code]||"Current conditions"}</b><br><span class="muted">Today: ${Math.round(d.daily.temperature_2m_min[0])}°–${Math.round(d.daily.temperature_2m_max[0])}°F · Wind ${Math.round(d.current.wind_speed_10m)} mph</span>${isFallback?'<p class="muted">Enable location permission and tap Update my location to see weather where you are.</p>':''}`;
+ }catch(err){if(request===weatherRequestNumber)el.textContent="Weather could not load. Check your connection and try Update my location.";}
 }
+$("refreshLocalWeather").addEventListener("click",loadWeather);
 async function loadDUSports(){
  const el=$('duSports');
  try{
