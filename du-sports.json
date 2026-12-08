@@ -1,13 +1,6 @@
 {
-  "updated": "2026-12-06T20:29:59.343173+00:00",
+  "updated": "2026-12-08T01:58:56.543876+00:00",
   "games": [
-    {
-      "date": "2026-12-06",
-      "sport": "Women's Basketball",
-      "matchup": "Women's Basketball at Utah",
-      "time": "2 p.m. MT",
-      "venue": "Away"
-    },
     {
       "date": "2026-12-08",
       "sport": "Men's Basketball",
@@ -83,6 +76,13 @@
       "sport": "Men's Basketball",
       "matchup": "Men's Basketball vs Rice",
       "time": "1 p.m. MT",
+      "venue": "Home"
+    },
+    {
+      "date": "2026-12-20",
+      "sport": "Gymnastics",
+      "matchup": "Gymnastics vs Crimson & Gold Showcase",
+      "time": "2 p.m. MT",
       "venue": "Home"
     }
   ]
