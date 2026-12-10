@@ -1,13 +1,6 @@
 {
-  "updated": "2026-12-08T23:32:45.047936+00:00",
+  "updated": "2026-12-10T02:59:52.333321+00:00",
   "games": [
-    {
-      "date": "2026-12-08",
-      "sport": "Men's Basketball",
-      "matchup": "Men's Basketball at Kansas City",
-      "time": "4:30 p.m. MT",
-      "venue": "Away"
-    },
     {
       "date": "2026-12-09",
       "sport": "Men's Basketball",
@@ -83,6 +76,13 @@
       "sport": "Gymnastics",
       "matchup": "Gymnastics vs Crimson & Gold Showcase",
       "time": "2 p.m. MT",
+      "venue": "Home"
+    },
+    {
+      "date": "2026-12-22",
+      "sport": "Women's Basketball",
+      "matchup": "Women's Basketball vs Wyoming",
+      "time": "1 p.m. MT",
       "venue": "Home"
     }
   ]
