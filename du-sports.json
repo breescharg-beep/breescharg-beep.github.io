@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T18:42:46.508493+00:00",
+  "updated": "2026-12-26T17:40:04.115963+00:00",
   "games": [
     {
       "date": "2026-12-29",
@@ -98,6 +98,41 @@
       "matchup": "Skiing vs Freestyle Sprints",
       "time": "All Day",
       "venue": "Home"
+    },
+    {
+      "date": "2027-01-08",
+      "sport": "Men's Swimming & Diving",
+      "matchup": "Men's Swimming & Diving at Saint Mary's",
+      "time": "1 p.m. MT",
+      "venue": "Away"
+    },
+    {
+      "date": "2027-01-08",
+      "sport": "Men's Swimming & Diving",
+      "matchup": "Men's Swimming & Diving vs Pacific",
+      "time": "1 p.m. MT",
+      "venue": "Home"
+    },
+    {
+      "date": "2027-01-08",
+      "sport": "Women's Swimming & Diving",
+      "matchup": "Women's Swimming & Diving at Saint Mary's",
+      "time": "1 p.m. MT",
+      "venue": "Away"
+    },
+    {
+      "date": "2027-01-08",
+      "sport": "Women's Swimming & Diving",
+      "matchup": "Women's Swimming & Diving vs Pacific",
+      "time": "1 p.m. MT",
+      "venue": "Home"
+    },
+    {
+      "date": "2027-01-08",
+      "sport": "#6 Ice Hockey",
+      "matchup": "#6 Ice Hockey at Western Michigan",
+      "time": "5 p.m. MT",
+      "venue": "Away"
     }
   ]
 }
